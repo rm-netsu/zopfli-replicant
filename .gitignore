@@ -1,0 +1,22 @@
+zig-out/
+.zig-cache/
+zig-pkg/
+
+# Built reference CLIs and downloaded/generated artifacts of the
+# reference-binary infrastructure; keep the build script, the checksum
+# manifest, the README and the vendored untouched 1.0.3 tree.
+binaries/zopfli-1.0.*
+binaries/vendor/zopfli-1.0.*.tar.gz
+binaries/vendor/zopfli-zopfli-1.0.[0-2]/
+binaries/vendor/*/obj/
+binaries/vendor/*/zopfli
+
+# Rebuildable work dirs of the verification harnesses (unanchored root
+# .gitignore rules also cover these when the package sits in-repo).
+outputs/
+*-journal.jsonl
+
+# Local reference binary built from scripts/katajainen_ref.c
+scripts/katajainen_ref
+
+__pycache__/

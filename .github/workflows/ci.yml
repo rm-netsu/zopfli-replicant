@@ -1,0 +1,50 @@
+name: CI
+
+# The zopfli-engine CI, moved into the package together with the engine
+# and its differential-testing infrastructure. It is fully
+# self-contained: every path below is package-local (`zig build` puts
+# zzopfli/zkatajainen into zig-out/bin, `binaries/build-references.sh`
+# builds the official release CLIs into binaries/, scripts/ resolves
+# the tools via scripts/refenv.py), so it runs unchanged in this
+# package's own repository and in any checkout of the enclosing
+# zlib-fingerprint repo that keeps the package subtree.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.16.0'
+      - name: Engine unit tests (all modules incl. the katajainen kernel)
+        run: zig build test
+      - name: Release build (zzopfli + zkatajainen harness tools)
+        run: zig build -Doptimize=ReleaseFast
+      - name: Katajainen kernel differential (native port vs upstream C)
+        run: python3 scripts/diff_katajainen.py
+
+  differential:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.16.0'
+      - name: Build harness tools
+        run: zig build -Doptimize=ReleaseFast
+      - name: Build official Zopfli release CLIs (1.0.0-1.0.3)
+        run: bash binaries/build-references.sh
+      - name: Native backend differential (every release vs official CLI)
+        run: python3 scripts/diff_zopfli_native.py
+      - name: Archive results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-results
+          path: |
+            results/
